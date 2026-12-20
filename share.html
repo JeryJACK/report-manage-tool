@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#2563eb">
 <meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
 <title>报告资料</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="css/style.css">
@@ -32,17 +33,16 @@
 
   <!-- 正常 -->
   <div class="card hidden" id="cardOk">
-    <div class="note note-warn" id="onceNotice" style="margin-bottom:14px">
-      这是<b>一次性链接</b>：每个文件只能下载一次，全部下载完后链接立即失效。
-      本页直接提供<b>原件</b>（PDF / 图片等，不会打包成压缩包）。
+    <div class="note note-warn" id="timerNote" style="margin-bottom:14px">
+      本链接自<b>首次打开起 <span id="validMin">30</span> 分钟内有效</b>，剩余
+      <b id="countdown">--:--</b>。这段时间内可反复查看、翻页、长按保存；超时自动失效。
     </div>
 
     <div id="noteBox" class="note note-info hidden" style="margin-bottom:14px"></div>
     <div id="reportBlocks"></div>
 
-    <p class="card-hint" id="progressText" style="margin:12px 0 0;text-align:center"></p>
-    <p class="card-hint" id="wechatHint" style="margin:10px 0 0;text-align:center;display:none">
-      微信内可能无法保存文件：请点右上角「···」→「在浏览器打开」后再下载
+    <p class="card-hint" id="tipLine" style="margin:14px 0 0;text-align:center">
+      图片可直接长按保存；需要原始 PDF 请点「下载原件」。
     </p>
   </div>
 
@@ -61,6 +61,29 @@
 </main>
 
 <div class="toast" id="toast"></div>
+
+<!-- 微信内「下载原件」引导 -->
+<div class="mask" id="wxMask">
+  <div class="sheet">
+    <h3>微信里不能直接下载文件</h3>
+    <p class="sub">微信内置浏览器会拦截文件下载。上面已经可以直接看图、长按保存，内容不会少。需要原始文件时，用下面任一种方式：</p>
+
+    <div class="note note-info" style="margin-bottom:10px">
+      <b>方式一</b>：点右上角「···」→「在浏览器打开」，再点「下载原件」。
+    </div>
+    <div class="note note-info" style="margin-bottom:8px">
+      <b>方式二</b>：复制下面的直链，在手机浏览器里粘贴打开，会自动下载。
+    </div>
+    <div class="linkbox">
+      <input type="text" id="wxLink" readonly>
+      <button class="btn btn-primary btn-sm" id="wxCopy" type="button">复制</button>
+    </div>
+
+    <div class="btn-row" style="margin-top:6px">
+      <button class="btn btn-ghost" id="wxClose" type="button" style="flex:1">知道了</button>
+    </div>
+  </div>
+</div>
 
 </div>
 <script src="js/config.js"></script>

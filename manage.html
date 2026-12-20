@@ -108,7 +108,7 @@
   <!-- ================= 分享记录 ================= -->
   <section id="tab-shares" class="hidden">
     <div class="note note-info" style="margin-bottom:12px">
-      分享链接<b>一次有效</b>：客户在每个文件上点一次「下载」即保存原件（PDF/图片，不打包），全部文件下完后链接自动失效。生成后请直接发给客户，自己不要先点开。
+      客户<b>首次打开</b>后链接开始计时，<b>30 分钟内有效</b>：期间可反复查看、翻页、长按保存图片、下载原件；超时链接自动失效。生成后请直接发给客户，自己不要先点开。
     </div>
     <div id="shareList"></div>
     <div class="empty hidden" id="shareEmpty"><span class="big">🔗</span>还没有生成过分享链接</div>
@@ -118,8 +118,8 @@
 <!-- ============ 生成分享 ============ -->
 <div class="mask" id="shareMask">
   <div class="sheet">
-    <h3>生成一次性分享链接</h3>
-    <p class="sub">已选 <b id="maskCount">0</b> 份报告，客户打开后只能下载一次</p>
+    <h3>生成分享链接</h3>
+    <p class="sub">已选 <b id="maskCount">0</b> 份报告，客户首次打开后 30 分钟内可查看和保存</p>
 
     <div class="field">
       <label for="shareTitle">分享标题（客户页面顶部显示）</label>
@@ -143,7 +143,7 @@
     </div>
 
     <div class="note note-warn" style="margin-bottom:14px">
-      有效期只限制“多久之内可以下载”，下载成功即失效，与有效期无关。
+      有效期 = 客户最晚什么时候能打开这条链接；打开后仅 30 分钟可查看，超时失效。
     </div>
 
     <div class="btn-row">
@@ -157,13 +157,13 @@
 <div class="mask" id="resultMask">
   <div class="sheet">
     <h3>链接已生成</h3>
-    <p class="sub">复制后发给客户（微信可直接打开）</p>
+    <p class="sub">复制后发给客户（微信里可直接查看报告）</p>
     <div class="linkbox">
       <input id="resultLink" readonly>
       <button class="btn btn-ghost btn-sm" type="button" id="copyLinkBtn">复制</button>
     </div>
     <div class="note note-warn" style="margin-bottom:14px">
-      这条链接<b>只能下载一次</b>，请勿自己先打开测试；下载后即失效。
+      这条链接<b>首次打开后 30 分钟内有效</b>，请勿自己先打开测试，否则计时会从这里开始。
     </div>
     <div class="btn-row">
       <button class="btn btn-ghost" type="button" id="resultClose">知道了</button>
