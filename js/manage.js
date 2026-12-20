@@ -301,11 +301,12 @@
   function deleteReport(id) {
     var report = state.reports.filter(function (r) { return r.id === id; })[0];
     if (!report) return;
-    if (!window.confirm('删除报告「' + report.title + '」？\n文件会从系统中移除，无法恢复。')) return;
+    if (!window.confirm('彻底删除报告「' + report.title + '」？\n\n报告记录和磁盘上的原始文件都会被删除，无法恢复，已发出去的链接也会立刻失效。')) return;
+    if (!window.confirm('再确认一次：真的要永久删除「' + report.title + '」吗？')) return;
     rsApi.request('/api/reports/' + id, { method: 'DELETE' })
       .then(function () {
         state.selected.delete(id);
-        showToast('已删除');
+        showToast('已彻底删除');
         loadReports();
       })
       .catch(function (err) { showToast(err.message || '删除失败'); });
