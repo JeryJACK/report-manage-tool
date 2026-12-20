@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>登录 · 报告分享台</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-canvas">
+<main class="auth-wrap">
+  <div class="auth-logo">报</div>
+  <h1 class="auth-title">报告分享台</h1>
+  <p class="auth-sub">上传报告，生成客户只能下载一次的分享链接</p>
+
+  <form class="auth-card" id="loginForm" novalidate>
+    <p class="error-text" id="errBox"></p>
+    <div class="field">
+      <label for="username">账号</label>
+      <input class="input" id="username" name="username" type="text"
+             autocomplete="username" autocapitalize="off" autocorrect="off" placeholder="内部账号">
+    </div>
+    <div class="field">
+      <label for="password">密码</label>
+      <input class="input" id="password" name="password" type="password"
+             autocomplete="current-password" placeholder="登录密码">
+    </div>
+    <button class="btn btn-primary" id="submitBtn" type="submit">登 录</button>
+  </form>
+
+  <p class="auth-foot">仅限内部人员使用</p>
+</main>
+</div>
+
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

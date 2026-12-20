@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<meta name="referrer" content="no-referrer">
+<title>报告资料</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-canvas">
+
+<header class="share-hero">
+  <div class="inner">
+    <div class="eyebrow">REPORT SHARE</div>
+    <h1 id="heroTitle">报告资料</h1>
+    <div class="meta" id="heroMeta">正在加载…</div>
+  </div>
+</header>
+
+<main class="share-body">
+
+  <!-- 加载中 -->
+  <div class="card" id="cardLoading">
+    <div class="state-box">
+      <div class="state-icon">⏳</div>
+      <p class="state-desc">正在读取分享内容…</p>
+    </div>
+  </div>
+
+  <!-- 正常 -->
+  <div class="card hidden" id="cardOk">
+    <div class="note note-warn" id="onceNotice" style="margin-bottom:14px">
+      这是一条<b>一次性链接</b>：点击下方按钮下载后，链接立即失效，无法再次打开。
+      建议在电脑上打开，或用手机浏览器保存到「文件」。
+    </div>
+
+    <div id="noteBox" class="note note-info hidden" style="margin-bottom:14px"></div>
+    <div id="reportBlocks"></div>
+
+    <button class="btn btn-primary btn-lg download-btn" id="downloadBtn" type="button">打包下载（仅一次）</button>
+    <div class="progress" id="progress"><i style="width:0"></i></div>
+    <p class="progress-text hidden" id="progressText"></p>
+    <p class="card-hint" id="wechatHint" style="margin:10px 0 0;text-align:center;display:none">
+      微信内可能无法保存文件：请点右上角「···」→「在浏览器打开」后再下载
+    </p>
+  </div>
+
+  <!-- 状态 -->
+  <div class="card hidden" id="cardState">
+    <div class="state-box">
+      <div class="state-icon" id="stateIcon">🔒</div>
+      <h2 class="state-title" id="stateTitle">链接已失效</h2>
+      <p class="state-desc" id="stateDesc"></p>
+    </div>
+  </div>
+
+  <p class="card-hint" style="text-align:center;margin-top:16px" id="footerTip">
+    本页面仅用于文件传递，如有问题请联系发件人
+  </p>
+</main>
+
+<div class="toast" id="toast"></div>
+
+</div>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/share.js"></script>
+</body>
+</html>

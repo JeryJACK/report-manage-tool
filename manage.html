@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2563eb">
+<title>报告管理 · 报告分享台</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app-canvas">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">报</span>
+      <span>报告分享台<small id="userName">—</small></span>
+    </div>
+    <button class="link-btn" id="logoutBtn" type="button">退出</button>
+  </div>
+</header>
+
+<main class="container">
+  <div class="segmented" id="tabs">
+    <button type="button" data-tab="upload" class="active">上传报告</button>
+    <button type="button" data-tab="reports">报告库</button>
+    <button type="button" data-tab="shares">分享记录</button>
+  </div>
+
+  <!-- ================= 上传 ================= -->
+  <section id="tab-upload">
+    <form class="card" id="uploadForm" novalidate>
+      <h2 class="card-title">新建报告</h2>
+      <p class="card-hint" id="limitHint">支持 PDF 与图片，单个文件上限 30MB</p>
+
+      <div class="field">
+        <label for="title">报告名称<span class="req">*</span></label>
+        <input class="input" id="title" maxlength="200" placeholder="例如：××站 2026 年度自行监测报告">
+      </div>
+
+      <div class="field">
+        <label for="customer">客户名称</label>
+        <input class="input" id="customer" maxlength="120" placeholder="选填，方便以后检索">
+      </div>
+
+      <div class="row">
+        <div class="field">
+          <label for="reportDate">报告日期</label>
+          <input class="input" id="reportDate" type="date">
+        </div>
+        <div class="field">
+          <label for="category">报告类型</label>
+          <input class="input" id="category" list="catList" maxlength="60" placeholder="选填">
+          <datalist id="catList">
+            <option value="检测报告"></option>
+            <option value="执行报告"></option>
+            <option value="验收报告"></option>
+            <option value="环评报告"></option>
+            <option value="其他"></option>
+          </datalist>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="remark">内部备注</label>
+        <textarea class="textarea" id="remark" maxlength="500" placeholder="选填，仅内部可见，客户分享页看不到"></textarea>
+      </div>
+
+      <div class="field">
+        <label>报告文件<span class="req">*</span></label>
+        <div class="dropzone" id="dropzone">
+          <div class="dz-icon">📄</div>
+          <div class="dz-main">点击选择文件</div>
+          <div class="dz-sub" id="dzSub">PDF / JPG / PNG，可一次多选</div>
+        </div>
+        <input type="file" id="fileInput" class="hidden" multiple
+               accept=".pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/*">
+        <ul class="picked" id="pickedList"></ul>
+      </div>
+
+      <button class="btn btn-primary" id="uploadBtn" type="submit">上传报告</button>
+      <div class="progress" id="progress"><i></i></div>
+      <div class="progress-text hidden" id="progressText"></div>
+    </form>
+  </section>
+
+  <!-- ================= 报告库 ================= -->
+  <section id="tab-reports" class="hidden">
+    <div class="searchbar">
+      <input class="input" id="searchInput" type="search" placeholder="搜报告名称 / 客户 / 备注">
+      <button class="btn btn-ghost btn-sm" id="refreshBtn" type="button">刷新</button>
+    </div>
+    <div class="list" id="reportList"></div>
+    <div class="empty hidden" id="reportEmpty">
+      <span class="big">🗂</span>
+      <span id="emptyText">还没有报告，先去上传一份</span>
+    </div>
+
+    <div class="actionbar" id="actionBar">
+      <div class="actionbar-inner">
+        <div class="count">已选 <b id="selCount">0</b> 份</div>
+        <button class="btn btn-primary" id="createShareBtn" type="button">生成分享链接</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 分享记录 ================= -->
+  <section id="tab-shares" class="hidden">
+    <div class="note note-info" style="margin-bottom:12px">
+      分享链接<b>一次有效</b>：客户点一次「打包下载」后链接自动失效。生成后请直接发给客户，自己不要先点开。
+    </div>
+    <div id="shareList"></div>
+    <div class="empty hidden" id="shareEmpty"><span class="big">🔗</span>还没有生成过分享链接</div>
+  </section>
+</main>
+
+<!-- ============ 生成分享 ============ -->
+<div class="mask" id="shareMask">
+  <div class="sheet">
+    <h3>生成一次性分享链接</h3>
+    <p class="sub">已选 <b id="maskCount">0</b> 份报告，客户打开后只能下载一次</p>
+
+    <div class="field">
+      <label for="shareTitle">分享标题（客户页面顶部显示）</label>
+      <input class="input" id="shareTitle" maxlength="200" placeholder="留空则用报告名称">
+    </div>
+
+    <div class="field">
+      <label>链接有效期</label>
+      <div class="chips" id="expireChips">
+        <button type="button" class="chip" data-hours="24">24 小时</button>
+        <button type="button" class="chip active" data-hours="72">3 天</button>
+        <button type="button" class="chip" data-hours="168">7 天</button>
+        <button type="button" class="chip" data-hours="720">30 天</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="shareNote">给客户的说明（选填）</label>
+      <textarea class="textarea" id="shareNote" maxlength="500"
+                placeholder="例如：张工您好，这是本项目的检测报告，请查收"></textarea>
+    </div>
+
+    <div class="note note-warn" style="margin-bottom:14px">
+      有效期只限制“多久之内可以下载”，下载成功即失效，与有效期无关。
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-ghost" type="button" id="shareCancel">取消</button>
+      <button class="btn btn-primary" type="button" id="shareConfirm">生成链接</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 生成结果 ============ -->
+<div class="mask" id="resultMask">
+  <div class="sheet">
+    <h3>链接已生成</h3>
+    <p class="sub">复制后发给客户（微信可直接打开）</p>
+    <div class="linkbox">
+      <input id="resultLink" readonly>
+      <button class="btn btn-ghost btn-sm" type="button" id="copyLinkBtn">复制</button>
+    </div>
+    <div class="note note-warn" style="margin-bottom:14px">
+      这条链接<b>只能下载一次</b>，请勿自己先打开测试；下载后即失效。
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" type="button" id="resultClose">知道了</button>
+      <button class="btn btn-primary" type="button" id="openLinkBtn">打开看看</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+</div>
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/manage.js"></script>
+</body>
+</html>
