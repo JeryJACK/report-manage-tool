@@ -1,18 +1,22 @@
-/* 客户分享页：只认 URL 里的 key，不含任何管理入口 */
+/* 客户分享页：只认 URL 里的 key，不含任何管理入口
+   下载规则：每个文件单独下载原件（PDF/图片，不打包），每个文件只能下一次，
+   全部文件下载完后链接自动失效。 */
 (function () {
   var esc = window.rsEscape;
   var fmt = window.rsFmt;
 
   var el = {};
   ['heroTitle', 'heroMeta', 'cardLoading', 'cardOk', 'cardState', 'stateIcon', 'stateTitle',
-    'stateDesc', 'reportBlocks', 'noteBox', 'downloadBtn', 'progress', 'progressText',
-    'wechatHint', 'footerTip', 'onceNotice'].forEach(function (id) {
+    'stateDesc', 'reportBlocks', 'noteBox', 'progressText', 'wechatHint', 'footerTip',
+    'onceNotice'].forEach(function (id) {
     el[id] = document.getElementById(id);
   });
 
   var KEY = new URLSearchParams(location.search).get('key') || '';
   var isWeChat = /MicroMessenger/i.test(navigator.userAgent);
-  var downloading = false;
+  var confirmed = false;
+  var busy = false;
+  var pending = 0;
 
   function showState(icon, title, desc) {
     el.cardLoading.classList.add('hidden');
@@ -34,7 +38,7 @@
     .then(function (info) {
       if (info.status !== 'ok') {
         var map = {
-          used: ['✅', '链接已失效', '这条链接已经下载过了。一次性链接只能使用一次，如有需要请联系发件人重新发送。'],
+          used: ['✅', '链接已失效', '这条链接已经下载完了。一次性链接只能使用一次，如有需要请联系发件人重新发送。'],
           expired: ['⏰', '链接已过期', '这条分享链接已超过有效期，请联系发件人重新生成。'],
           revoked: ['🚫', '链接已被作废', '发件人已取消本次分享，请联系对方重新发送。'],
           not_found: ['❓', '链接无效', '请确认链接是否复制完整，或联系发件人重新发送。'],
@@ -70,10 +74,15 @@
 
     el.reportBlocks.innerHTML = (info.reports || []).map(function (report) {
       var files = (report.files || []).map(function (file) {
+        var action = file.downloaded
+          ? '<span class="file-done">已下载</span>'
+          : '<button class="file-dl" type="button" data-file="' + file.id +
+            '" data-name="' + esc(file.name) + '">下载</button>';
         return '<div class="file-line">' +
           '<span class="ext">' + esc(fmt.ext(file.name)) + '</span>' +
           '<span class="nm">' + esc(file.name) + '</span>' +
           '<span class="sz">' + fmt.bytes(file.size) + '</span>' +
+          action +
           '</div>';
       }).join('');
       var meta = [];
@@ -86,61 +95,85 @@
         '</div>';
     }).join('');
 
-    el.downloadBtn.addEventListener('click', startDownload);
+    pending = typeof info.pending_count === 'number' ? info.pending_count : countPending();
+    if (!pending) {
+      el.progressText.textContent = '本次分享的文件已全部下载完成，链接已失效。';
+    } else {
+      el.progressText.textContent = '共 ' + pending + ' 个文件待下载，点每个文件右侧的「下载」即可保存原件。';
+    }
+
+    el.reportBlocks.addEventListener('click', function (e) {
+      var btn = e.target.closest ? e.target.closest('.file-dl') : null;
+      if (!btn || busy) return;
+      startFile(btn);
+    });
   }
 
-  function startDownload() {
-    if (downloading) return;
-    if (!window.confirm('下载后链接将立即失效，且只能下载这一次。\n\n确定现在下载吗？')) return;
-    downloading = true;
-    el.downloadBtn.disabled = true;
-    el.downloadBtn.textContent = '正在打包，请稍候…';
-    el.progress.classList.add('on');
-    el.progressText.classList.remove('hidden');
-    el.progressText.textContent = '正在准备文件…';
+  function countPending() {
+    var n = 0;
+    el.reportBlocks.querySelectorAll('.file-dl').forEach(function () { n += 1; });
+    return n;
+  }
 
-    requestZip(KEY, function (ratio) {
-      var pct = Math.round(ratio * 100);
-      el.progress.querySelector('i').style.width = pct + '%';
-      el.progressText.textContent = '下载中 ' + pct + '%';
-    })
+  function startFile(btn) {
+    var fileId = Number(btn.getAttribute('data-file'));
+    var name = btn.getAttribute('data-name') || '';
+    if (!fileId) return;
+
+    if (!confirmed) {
+      var msg = pending > 1
+        ? '每个文件只能下载一次，下载后该文件立即失效。\n\n确定现在下载「' + name + '」吗？'
+        : '下载后链接将立即失效，且只能下载这一次。\n\n确定现在下载「' + name + '」吗？';
+      if (!window.confirm(msg)) return;
+      confirmed = true;
+    }
+
+    busy = true;
+    btn.disabled = true;
+    btn.textContent = '下载中…';
+
+    requestFile(KEY, fileId)
       .then(function (result) {
-        saveBlob(result.blob, result.filename);
-        showState('✅', '下载已开始', '文件正在保存，链接已失效（只能下载一次）。如果没有自动保存，请在浏览器的「下载」里查看，或用系统文件管理器打开。');
-        el.footerTip.textContent = '如需再次获取，请联系发件人重新生成链接';
+        busy = false;
+        saveBlob(result.blob, result.filename || name);
+        btn.outerHTML = '<span class="file-done">已下载</span>';
+        pending = Math.max(0, pending - 1);
+        if (pending === 0) {
+          el.progressText.textContent = '全部文件已下载完成，链接已失效。如需再次获取，请联系发件人重新生成。';
+          el.footerTip.textContent = '本链接已使用完毕';
+        } else {
+          el.progressText.textContent = '已保存，还剩 ' + pending + ' 个文件可下载。';
+          rsToast('已保存：' + (result.filename || name));
+        }
       })
       .catch(function (err) {
-        downloading = false;
-        el.downloadBtn.disabled = false;
-        el.downloadBtn.textContent = '重新下载';
-        el.progress.classList.remove('on');
-        el.progressText.classList.add('hidden');
+        busy = false;
         if (err.status === 410) {
-          showState('✅', '链接已失效', err.message || '这条链接已经使用过了，请联系发件人重新发送。');
+          btn.outerHTML = '<span class="file-done">已下载</span>';
+          pending = Math.max(0, pending - 1);
+          rsToast(err.message || '这个文件已经下载过了');
+          if (pending === 0) showState('✅', '链接已失效', '本次分享的文件已全部下载完成，链接已失效。');
           return;
         }
+        btn.disabled = false;
+        btn.textContent = '重试';
         rsToast(err.message || '下载失败，请重试');
       });
   }
 
-  function requestZip(key, onProgress) {
+  function requestFile(key, fileId) {
     return new Promise(function (resolve, reject) {
-      var url = rsApi.base + '/api/share/download?key=' + encodeURIComponent(key);
+      var url = rsApi.base + '/api/share/file?key=' + encodeURIComponent(key) +
+        '&file_id=' + encodeURIComponent(fileId);
       var xhr = new XMLHttpRequest();
       xhr.open('POST', url);
       xhr.responseType = 'blob';
       xhr.timeout = 10 * 60 * 1000;
-      xhr.upload.onprogress = function (e) {
-        if (e.lengthComputable && e.total && onProgress) onProgress(e.loaded / e.total);
-      };
-      xhr.onprogress = function (e) {
-        if (e.lengthComputable && e.total && onProgress) onProgress(e.loaded / e.total);
-      };
       xhr.onload = function () {
         if (xhr.status >= 200 && xhr.status < 300) {
           resolve({
             blob: xhr.response,
-            filename: parseFilename(xhr.getResponseHeader('Content-Disposition')) || '报告资料.zip',
+            filename: parseFilename(xhr.getResponseHeader('Content-Disposition')) || '',
           });
           return;
         }
@@ -186,7 +219,7 @@
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
-    a.download = filename;
+    a.download = filename || '文件';
     a.rel = 'noopener';
     a.style.display = 'none';
     document.body.appendChild(a);

@@ -33,16 +33,14 @@
   <!-- 正常 -->
   <div class="card hidden" id="cardOk">
     <div class="note note-warn" id="onceNotice" style="margin-bottom:14px">
-      这是一条<b>一次性链接</b>：点击下方按钮下载后，链接立即失效，无法再次打开。
-      建议在电脑上打开，或用手机浏览器保存到「文件」。
+      这是<b>一次性链接</b>：每个文件只能下载一次，全部下载完后链接立即失效。
+      本页直接提供<b>原件</b>（PDF / 图片等，不会打包成压缩包）。
     </div>
 
     <div id="noteBox" class="note note-info hidden" style="margin-bottom:14px"></div>
     <div id="reportBlocks"></div>
 
-    <button class="btn btn-primary btn-lg download-btn" id="downloadBtn" type="button">打包下载（仅一次）</button>
-    <div class="progress" id="progress"><i style="width:0"></i></div>
-    <p class="progress-text hidden" id="progressText"></p>
+    <p class="card-hint" id="progressText" style="margin:12px 0 0;text-align:center"></p>
     <p class="card-hint" id="wechatHint" style="margin:10px 0 0;text-align:center;display:none">
       微信内可能无法保存文件：请点右上角「···」→「在浏览器打开」后再下载
     </p>
